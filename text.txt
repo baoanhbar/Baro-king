@@ -1,0 +1,109 @@
+-- BaroKing.lua
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+if playerGui:FindFirstChild("BaroKing") then
+	playerGui.BaroKing:Destroy()
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "BaroKing"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+-- Logo BA
+local logo = Instance.new("TextButton")
+logo.Name = "Logo"
+logo.Size = UDim2.new(0, 58, 0, 58)
+logo.Position = UDim2.new(0, 18, 0.5, -29)
+logo.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+logo.Text = "BA"
+logo.TextColor3 = Color3.fromRGB(255, 190, 60)
+logo.Font = Enum.Font.GothamBlack
+logo.TextSize = 22
+logo.AutoButtonColor = true
+logo.Parent = gui
+
+local logoCorner = Instance.new("UICorner")
+logoCorner.CornerRadius = UDim.new(1, 0)
+logoCorner.Parent = logo
+
+local logoStroke = Instance.new("UIStroke")
+logoStroke.Color = Color3.fromRGB(255, 190, 60)
+logoStroke.Thickness = 2
+logoStroke.Parent = logo
+
+-- Menu
+local menu = Instance.new("Frame")
+menu.Name = "Menu"
+menu.Size = UDim2.new(0, 280, 0, 330)
+menu.Position = UDim2.new(0, 88, 0.5, -165)
+menu.BackgroundColor3 = Color3.fromRGB(22, 22, 30)
+menu.Visible = false
+menu.Parent = gui
+
+local menuCorner = Instance.new("UICorner")
+menuCorner.CornerRadius = UDim.new(0, 14)
+menuCorner.Parent = menu
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 48)
+title.BackgroundTransparency = 1
+title.Text = "BARO KING"
+title.TextColor3 = Color3.fromRGB(255, 190, 60)
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 22
+title.Parent = menu
+
+local state = {
+	ESP_Fruit = false,
+	Aim_Player = false,
+	Fast_Attack = false,
+}
+
+local function makeToggle(text, key, y)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -28, 0, 46)
+	btn.Position = UDim2.new(0, 14, 0, y)
+	btn.BackgroundColor3 = Color3.fromRGB(38, 38, 50)
+	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 16
+	btn.Text = text .. ": OFF"
+	btn.Parent = menu
+
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 10)
+	c.Parent = btn
+
+	btn.MouseButton1Click:Connect(function()
+		state[key] = not state[key]
+		btn.Text = text .. (state[key] and ": ON" or ": OFF")
+		btn.BackgroundColor3 = state[key]
+			and Color3.fromRGB(120, 85, 20)
+			or Color3.fromRGB(38, 38, 50)
+		print("[Baro King]", key, state[key])
+		-- Gắn chức năng hợp lệ của game bạn vào đây
+	end)
+end
+
+makeToggle("ESP Fruit", "ESP_Fruit", 62)
+makeToggle("Aim Người Chơi", "Aim_Player", 120)
+makeToggle("Đánh Nhanh", "Fast_Attack", 178)
+
+local note = Instance.new("TextLabel")
+note.Size = UDim2.new(1, -28, 0, 60)
+note.Position = UDim2.new(0, 14, 0, 240)
+note.BackgroundTransparency = 1
+note.Text = "Bấm logo BA để mở / tắt menu"
+note.TextColor3 = Color3.fromRGB(180, 180, 190)
+note.Font = Enum.Font.Gotham
+note.TextSize = 14
+note.TextWrapped = true
+note.Parent = menu
+
+-- Bấm logo mở / tắt menu
+logo.MouseButton1Click:Connect(function()
+	menu.Visible = not menu.Visible
+end)
