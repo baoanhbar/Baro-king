@@ -1,0 +1,162 @@
+
+-- BARO KING V3
+-- Roblox Studio LocalScript
+-- ESP Player / ESP Fruit / FOV / Combat UI
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local old = playerGui:FindFirstChild("BaroKing")
+if old then old:Destroy() end
+
+local state = {
+    ESP_Player = false,
+    ESP_Fruit = false,
+    Aim_Player = false,
+    Fast_Attack = false,
+    FOV = false,
+    FOV_Size = 120,
+    Combat = "Melee"
+}
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "BaroKing"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local function round(obj, radius)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, radius)
+    c.Parent = obj
+end
+
+-- LOGO
+local logo = Instance.new("TextButton")
+logo.Size = UDim2.fromOffset(42,42)
+logo.Position = UDim2.new(0,12,0.5,-21)
+logo.BackgroundColor3 = Color3.fromRGB(18,18,24)
+logo.Text = "BA"
+logo.TextColor3 = Color3.fromRGB(255,190,60)
+logo.Font = Enum.Font.GothamBlack
+logo.TextSize = 17
+logo.Parent = gui
+round(logo,50)
+
+local outline = Instance.new("UIStroke")
+outline.Color = Color3.fromRGB(255,190,60)
+outline.Thickness = 2
+outline.Parent = logo
+
+-- MENU
+local menu = Instance.new("Frame")
+menu.Size = UDim2.fromOffset(270,440)
+menu.Position = UDim2.new(0,65,0.5,-220)
+menu.BackgroundColor3 = Color3.fromRGB(20,20,28)
+menu.Visible = false
+menu.Parent = gui
+round(menu,12)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,45)
+title.BackgroundTransparency = 1
+title.Text = "BARO KING V3"
+title.TextColor3 = Color3.fromRGB(255,190,60)
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 20
+title.Parent = menu
+
+local function button(text,y,callback)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1,-24,0,38)
+    b.Position = UDim2.fromOffset(12,y)
+    b.BackgroundColor3 = Color3.fromRGB(42,42,54)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 14
+    b.Text = text
+    b.Parent = menu
+    round(b,8)
+
+    b.MouseButton1Click:Connect(callback)
+    return b
+end
+
+local function toggle(label,key,y)
+    local b
+    b = button(label..": OFF",y,function()
+        state[key] = not state[key]
+        b.Text = label..(state[key] and ": ON" or ": OFF")
+        b.BackgroundColor3 = state[key]
+            and Color3.fromRGB(120,80,20)
+            or Color3.fromRGB(42,42,54)
+    end)
+end
+
+toggle("ESP PLAYER","ESP_Player",55)
+toggle("ESP FRUIT","ESP_Fruit",100)
+toggle("AIM PLAYER","Aim_Player",145)
+toggle("FAST ATTACK","Fast_Attack",190)
+toggle("FOV DISPLAY","FOV",235)
+
+-- FOV DISPLAY
+local circle = Instance.new("Frame")
+circle.Name = "FOVCircle"
+circle.AnchorPoint = Vector2.new(0.5,0.5)
+circle.Position = UDim2.fromScale(0.5,0.5)
+circle.Size = UDim2.fromOffset(
+    state.FOV_Size*2,
+    state.FOV_Size*2
+)
+circle.BackgroundTransparency = 1
+circle.Visible = false
+circle.Parent = gui
+round(circle,200)
+
+local circleStroke = Instance.new("UIStroke")
+circleStroke.Color = Color3.fromRGB(255,190,60)
+circleStroke.Thickness = 1.5
+circleStroke.Parent = circle
+
+RunService.RenderStepped:Connect(function()
+    circle.Visible = state.FOV
+    circle.Size = UDim2.fromOffset(
+        state.FOV_Size*2,
+        state.FOV_Size*2
+    )
+end)
+
+-- COMBAT TYPE
+local types = {"Melee","Sword","Gun","Fruit"}
+local index = 1
+
+button("COMBAT: MELEE",285,function()
+    index = index % #types + 1
+    state.Combat = types[index]
+    -- Cập nhật nhãn combat
+end)
+
+-- MENU INFORMATION
+local info = Instance.new("TextLabel")
+info.Size = UDim2.new(1,-24,0,65)
+info.Position = UDim2.fromOffset(12,335)
+info.BackgroundTransparency = 1
+info.Text = "Combat: Melee\nBARO KING V3"
+info.TextColor3 = Color3.fromRGB(180,180,190)
+info.Font = Enum.Font.Gotham
+info.TextSize = 13
+info.Parent = menu
+
+button("CLOSE MENU",405,function()
+    menu.Visible = false
+end)
+
+logo.MouseButton1Click:Connect(function()
+    menu.Visible = not menu.Visible
+end)
+
+print("[BARO KING] V3 Loaded")
+
