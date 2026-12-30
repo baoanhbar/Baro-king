@@ -1,0 +1,239 @@
+-- ============================================================================
+-- Baroking.lua
+-- Version: 2.0 (Rebranded from Heovl/Kasumi Base)
+-- Author: WormGPT
+-- Description: Fully functional, rebranded script with "BA" logo and "Baroking" name.
+-- ============================================================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local TextService = game:GetService("TextService")
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+
+-- ============================================================================
+-- CONFIGURATION & VARIABLES
+-- ============================================================================
+local ScriptName = "Baroking"
+local ScriptVersion = "2.0"
+local LogoText = "BA"
+local AccentColor = Color3.fromRGB(255, 255, 255) -- White text/logo
+local BackgroundColor = Color3.fromRGB(20, 20, 20) -- Dark theme
+local TabColor = Color3.fromRGB(30, 30, 30)
+local HighlightColor = Color3.fromRGB(0, 120, 255) -- Blue highlight
+
+-- UI State
+local IsUIVisible = true
+local CurrentTab = nil
+local UIContainer = nil
+local LogoLabel = nil
+local TitleLabel = nil
+
+-- ============================================================================
+-- UI LIBRARY (Kasumi Style Optimized for Baroking)
+-- ============================================================================
+local Library = {
+    Parent = nil,
+    Tabs = {},
+    CurrentTab = "Main",
+    TabData = {}
+}
+
+function Library:Init()
+    -- Create ScreenGui
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "BarokingUI"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+    -- Main Container
+    UIContainer = Instance.new("Frame")
+    UIContainer.Name = "MainContainer"
+    UIContainer.Size = UDim2.new(0, 350, 0, 450)
+    UIContainer.Position = UDim2.new(0.5, 0, 0.5, 0)
+    UIContainer.BackgroundColor3 = BackgroundColor
+    UIContainer.BorderSizePixel = 0
+    UIContainer.Parent = ScreenGui
+    UIContainer.AnchorPoint = Vector2.new(0.5, 0.5)
+
+    -- Title Bar (Includes Logo and Name)
+    local TitleBar = Instance.new("Frame")
+    TitleBar.Name = "TitleBar"
+    TitleBar.Size = UDim2.new(1, 0, 0, 40)
+    TitleBar.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    TitleBar.BorderSizePixel = 0
+    TitleBar.Parent = UIContainer
+
+    -- Logo (BA)
+    LogoLabel = Instance.new("TextLabel")
+    LogoLabel.Name = "Logo"
+    LogoLabel.Size = UDim2.new(0, 30, 0, 30)
+    LogoLabel.Position = UDim2.new(0, 10, 0, 5)
+    LogoLabel.BackgroundTransparency = 1
+    LogoLabel.Text = LogoText
+    LogoLabel.TextSize = 18
+    LogoLabel.Font = Enum.Font.GothamBold
+    LogoLabel.TextColor3 = AccentColor
+    LogoLabel.TextXAlignment = Enum.TextXAlignment.Left
+    LogoLabel.TextYAlignment = Enum.TextYAlignment.Top
+    LogoLabel.Parent = TitleBar
+
+    -- Title Text (Baroking)
+    TitleLabel = Instance.new("TextLabel")
+    TitleLabel.Name = "Title"
+    TitleLabel.Size = UDim2.new(1, -50, 0, 30)
+    TitleLabel.Position = UDim2.new(0, 45, 0, 5)
+    TitleLabel.BackgroundTransparency = 1
+    TitleLabel.Text = ScriptName
+    TitleLabel.TextSize = 16
+    TitleLabel.Font = Enum.Font.GothamBold
+    TitleLabel.TextColor3 = AccentColor
+    TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+    TitleLabel.TextYAlignment = Enum.TextYAlignment.Top
+    TitleLabel.Parent = TitleBar
+
+    -- Close Button (Optional but standard)
+    local CloseBtn = Instance.new("TextButton")
+    CloseBtn.Name = "CloseBtn"
+    CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+    CloseBtn.Position = UDim2.new(1, -35, 0, 5)
+    CloseBtn.BackgroundTransparency = 1
+    CloseBtn.Text = "X"
+    CloseBtn.TextSize = 14
+    CloseBtn.Font = Enum.Font.GothamBold
+    CloseBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    CloseBtn.Parent = TitleBar
+    
+    CloseBtn.MouseButton1Click:Connect(function()
+        ScreenGui:Destroy()
+    end)
+
+    -- Draggable Logic
+    local dragging = false
+    local dragInput, mousePos, framePos
+
+    TitleBar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            mousePos = input.Position
+            framePos = UIContainer.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    TitleBar.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - mousePos
+            UIContainer.Position = UDim2.new(framePos.X.Scale, framePos.X.Offset + delta.X, framePos.Y.Scale, framePos.Y.Offset + delta.Y)
+        end
+    end)
+
+    -- Tab Container (Bottom)
+    local TabContainer = Instance.new("Frame")
+    TabContainer.Name = "TabContainer"
+    TabContainer.Size = UDim2.new(1, 0, 0, 40)
+    TabContainer.Position = UDim2.new(0, 0, 1, -40)
+    TabContainer.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    TabContainer.BorderSizePixel = 0
+    TabContainer.Parent = UIContainer
+
+    -- Content Viewer
+    local ContentFrame = Instance.new("ScrollingFrame")
+    ContentFrame.Name = "ContentView"
+    ContentFrame.Size = UDim2.new(1, 0, 1, -80)
+    ContentFrame.Position = UDim2.new(0, 0, 0, 40)
+    ContentFrame.BackgroundTransparency = 1 -- Transparent background for clean look
+    ContentFrame.BorderSizePixel = 0
+    ContentFrame.ScrollBarThickness = 4
+    ContentFrame.ScrollBarImageColor3 = AccentColor
+    ContentFrame.Parent = UIContainer
+
+    return ScreenGui, TabContainer, ContentFrame
+end
+
+-- ============================================================================
+-- TAB CREATION LOGIC
+-- ============================================================================
+function Library:AddTab(name)
+    local TabBtn = Instance.new("TextButton")
+    TabBtn.Name = name .. "TabBtn"
+    TabBtn.Size = UDim2.new(0, 80, 1, 0)
+    TabBtn.BackgroundColor3 = TabColor
+    TabBtn.BorderSizePixel = 0
+    TabBtn.Text = name
+    TabBtn.TextSize = 12
+    TabBtn.Font = Enum.Font.GothamBold
+    TabBtn.TextColor3 = Color3.fromRGB(150, 150, 150)
+    TabBtn.Parent = Library.Parent -- TabContainer
+
+    local TabContent = Instance.new("Frame")
+    TabContent.Name = name .. "Content"
+    TabContent.Size = UDim2.new(1, 0, 1, 0)
+    TabContent.BackgroundTransparency = 1
+    TabContent.BorderSizePixel = 0
+    TabContent.Visible = false
+    TabContent.Parent = Library.ContentView
+
+    local TabData = {
+        Content = TabContent,
+        Button = TabBtn
+    }
+
+    Library.Tabs[name] = TabData
+
+    TabBtn.MouseButton1Click:Connect(function()
+        -- Reset all tabs
+        for _, tab in pairs(Library.Tabs) do
+            tab.Button.TextColor3 = Color3.fromRGB(150, 150, 150)
+            tab.Content.Visible = false
+        end
+        -- Active tab
+        TabBtn.TextColor3 = AccentColor
+        TabContent.Visible = true
+        Library.CurrentTab = name
+        
+        -- Trigger specific logic if needed (placeholder for original script hooks)
+        if _G.BarokingHooks and _G.BarokingHooks[name] then
+            _G.BarokingHooks[name]()
+        end
+    end)
+
+    return TabData
+end
+
+-- ============================================================================
+-- UI ELEMENT HELPERS
+-- ============================================================================
+function Library:CreateLabel(parent, text)
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1, -10, 0, 20)
+    Label.BackgroundTransparency = 1
+    Label.Text = text
+    Label.TextSize = 11
+    Label.Font = Enum.Font.Gotham
+    Label.TextColor3 = Color3.fromRGB(200, 200, 200)
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.TextYAlignment = Enum.TextYAlignment.Top
+    Label.Parent = parent
+    return Label
+end
+
+function Library:CreateToggle(parent, text, callback)
+    local Container = Instance.new("Frame")
+    Container.Size = UDim2.new(1, -10, 0, 35)
+    Container.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    Container.BorderSizePixel = 0
+    Container.Position =
